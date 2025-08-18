@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ExploreDAO app icon">
+  <defs>
+    <!-- Main purple→magenta gradient -->
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5B2EFF"/>
+      <stop offset="50%" stop-color="#6F2DFF"/>
+      <stop offset="100%" stop-color="#FF2EA6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Symbol -->
+  <g transform="translate(200,200)">
+    <!-- rounded triangle outline -->
+    <path d="M100,100 L100,700 L650,400 Z"
+          fill="none"
+          stroke="url(#grad)"
+          stroke-width="90"
+          stroke-linejoin="round"
+          stroke-linecap="round"/>
+    <!-- circle node -->
+    <circle cx="570" cy="600" r="110"
+            fill="none"
+            stroke="url(#grad)"
+            stroke-width="90"/>
+  </g>
+</svg>
