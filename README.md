@@ -1,289 +1,34 @@
-# ExploreDAO iOS Application
+# ExploreDAO · Local passport
 
-## Overview
+Imagine a coffee shop inviting neighbors to a tasting. After comparing two roasts, a visitor taps the tag on the counter and discovers **First Pour**, the shop’s collectible. The next empty space in their passport gives them a reason to visit a pottery studio across town.
 
-The ExploreDAO iOS app is a cutting-edge mobile application that bridges the gap between physical exploration and digital asset creation. Users can discover real-world locations, generate unique NFTs, and participate in a decentralized community of explorers.
+ExploreDAO was designed to help local businesses reward first visits with NFTs. This SwiftUI prototype lets you try that experience offline. Each check-in adds a preview to a local collection. The app never requests a wallet, submits a transaction or generates signing keys.
 
-**Founded:** January 8th, 2022  
-**Version:** 1.0.0  
-**Platform:** iOS 17.0+  
-**Language:** Swift 5.9+  
-**Framework:** SwiftUI  
+| Host | Try something new | Collectible | Venue ID |
+| --- | --- | --- | --- |
+| Harbor Roast | Compare coffees at a tasting | First Pour | `harbor-roast` |
+| Clay Room | Make a bowl in your first pottery class | Off the Wheel | `clay-room` |
+| Night Garden | Find a night-blooming flower on a guided walk | After Bloom | `night-garden` |
 
-## Features
+<img src="preview.png" width="290" alt="ExploreDAO showing all three stops in the iOS simulator">
 
-### 🌍 Location Discovery
-- **GPS Integration**: Real-time location tracking with CoreLocation
-- **Location Categories**: Landmarks, restaurants, parks, museums, historical sites, natural areas
-- **Rarity System**: Common, Uncommon, Rare, Epic, and Legendary locations
-- **Discovery Sessions**: Track exploration progress and statistics
+## Try the passport
 
-### 🎨 NFT Generation
-- **Automatic Generation**: Create unique NFTs from discovered locations
-- **Dynamic Imagery**: AI-generated images based on location data
-- **Metadata Creation**: IPFS-stored metadata following OpenSea standards
-- **Blockchain Integration**: Ethereum smart contract minting
+Open [ExploreDAO.xcodeproj](ExploreDAO/ExploreDAO.xcodeproj) in Xcode 16 or newer. Choose an iOS 17+ simulator and run **ExploreDAO**. Choose **Simulate visit** for a host. Its preview moves into **My collection** and persists across launches. Delete the app to start over.
 
-### 📱 Social Features
-- **Bluetooth Communication**: Share discoveries with nearby users
-- **Device Discovery**: Connect with other explorers
-- **Community Building**: Build networks of location hunters
+For physical check-ins, choose a unique bundle ID and a local signing team with the NFC Tag Reading capability on a supported iPhone. Set up a [venue station](hardware/README.md), then choose **Scan NFC tag** or **Find Bluetooth station**. The Bluetooth scan ends after 15 seconds. The app asks for permissions only when you use a reader. It saves the set of collected venue IDs in app preferences.
 
-### 🔐 Authentication & Security
-- **Firebase Integration**: Secure user authentication and data storage
-- **Wallet Integration**: Blockchain wallet support
-- **Data Privacy**: User-controlled data sharing
+## What a station sends
 
-## Architecture
+Both readers feed the same [passport](ExploreDAO/ExploreDAO/Passport/Passport.swift). Only the three exact catalog values are recognized. Repeating a visit over a different radio still gives one preview.
 
-### Core Components
+- **NFC** uses one NDEF well-known Text record, UTF-8, language `en`, containing e.g. `explore:v1:harbor-roast`.
+- **Bluetooth LE** advertises service `95EA0001-7E2E-4D7A-B88F-1B6E835833C0`. Its readable characteristic `95EA0002-7E2E-4D7A-B88F-1B6E835833C0` returns those same text bytes without a trailing NUL.
 
-#### **Managers**
-- `LocationManager`: GPS services and location discovery
-- `BluetoothManager`: BLE communication and device management
-- `NetworkManager`: API communication and offline support
-- `FirebaseManager`: Backend services and authentication
-- `NFTManager`: NFT generation and blockchain integration
+These public IDs can be copied. A visit preview grants no minting rights. In the [companion contract](https://github.com/ExploreDAO/contract), an authorized business would verify the visit independently and call `issue(venueId, visitor, metadataURI)`. The phone and station do not hold issuer credentials. The demo hosts are fictional.
 
-#### **Models**
-- `Location`: Physical location data and metadata
-- `NFT`: Digital asset representation
-- `User`: User profiles and preferences
-- `Device`: Bluetooth device information
-- `Transaction`: Blockchain transaction records
+## Validation
 
-#### **Views**
-- `ContentView`: Main tab-based navigation
-- `ExploreView`: Location discovery interface
-- `CollectionView`: NFT gallery and management
-- `WalletView`: Blockchain wallet interface
-- `DeviceView`: Bluetooth device management
+Run `swift test` for the parser and collection tests. On a Mac with Xcode and the simulator SDK, run `./test_ios_app.sh` to run those tests, build the app and check its generated permission descriptions. CI runs the same script. The tests cover both formats, malformed records, unknown venues, duplicate check-ins and restoration. Physical radio operation requires a device test.
 
-### Technology Stack
-
-- **UI Framework**: SwiftUI with modern declarative syntax
-- **State Management**: Combine framework for reactive programming
-- **Data Persistence**: Core Data and UserDefaults
-- **Networking**: URLSession with offline support
-- **Location Services**: CoreLocation framework
-- **Bluetooth**: CoreBluetooth for BLE communication
-- **Backend**: Firebase (Auth, Firestore, Storage)
-- **Blockchain**: Web3 integration for Ethereum
-
-## Project Structure
-
-```
-ExploreDAO/
-├── ExploreDAOApp.swift          # Main app entry point
-├── ContentView.swift            # Root navigation view
-├── LogoView.swift               # Custom logo component
-├── Models.swift                 # Data models and enums
-├── LocationManager.swift        # GPS and location services
-├── BluetoothManager.swift       # BLE communication
-├── NetworkManager.swift         # API and network services
-├── FirebaseManager.swift        # Firebase backend integration
-├── NFTManager.swift             # NFT generation and minting
-├── Item.swift                   # Generic item model
-├── Views/                       # SwiftUI view files
-│   ├── ExploreView.swift
-│   ├── CollectionView.swift
-│   ├── WalletView.swift
-│   ├── DeviceView.swift
-│   └── Detail Views/
-├── Assets.xcassets/             # App icons and images
-└── Supporting Files/
-    ├── GoogleService-Info.plist.template
-    └── Info.plist
-```
-
-## Setup & Installation
-
-### Prerequisites
-
-- Xcode 15.0+
-- iOS 17.0+ deployment target
-- Apple Developer Account
-- Firebase project setup
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/exploredao/ios-app.git
-cd ios-app
-```
-
-### 2. Install Dependencies
-
-The project uses Swift Package Manager for dependencies:
-
-- Firebase iOS SDK
-- Core frameworks (CoreLocation, CoreBluetooth, etc.)
-
-### 3. Firebase Configuration
-
-1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
-2. Add an iOS app to your project
-3. Download `GoogleService-Info.plist`
-4. Replace the template file with your configuration
-
-### 4. Build & Run
-
-1. Open `ExploreDAO.xcodeproj` in Xcode
-2. Select your development team
-3. Choose target device or simulator
-4. Build and run the project
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-# Firebase Configuration
-FIREBASE_PROJECT_ID=your-project-id
-FIREBASE_API_KEY=your-api-key
-
-# API Configuration
-API_BASE_URL=https://api.exploredao.xyz
-API_VERSION=v1
-
-# Blockchain Configuration
-ETHEREUM_NETWORK=mainnet
-NFT_CONTRACT_ADDRESS=0x1234...
-```
-
-### Build Settings
-
-- **Bundle Identifier**: `com.exploredao.ios`
-- **Deployment Target**: iOS 17.0
-- **Swift Version**: 5.9
-- **Architectures**: arm64, x86_64 (simulator)
-
-## Development
-
-### Code Style
-
-- Follow Swift API Design Guidelines
-- Use SwiftLint for code quality
-- Document all public APIs with DocC comments
-- Implement proper error handling
-
-### Testing
-
-```bash
-# Run unit tests
-xcodebuild test -scheme ExploreDAO -destination 'platform=iOS Simulator,name=iPhone 15'
-
-# Run UI tests
-xcodebuild test -scheme ExploreDAO -destination 'platform=iOS Simulator,name=iPhone 15' -only-testing:ExploreDAOUITests
-```
-
-### Debugging
-
-- Use Xcode's built-in debugging tools
-- Enable Firebase Analytics for production monitoring
-- Implement proper logging with OSLog
-
-## Deployment
-
-### App Store Distribution
-
-1. **Archive Build**: Product → Archive in Xcode
-2. **Upload to App Store Connect**: Use Xcode Organizer
-3. **TestFlight Testing**: Internal and external testing
-4. **App Store Review**: Submit for review
-
-### Enterprise Distribution
-
-1. **Enterprise Certificate**: Configure enterprise provisioning
-2. **Internal Distribution**: Use MDM or direct installation
-3. **OTA Updates**: Implement over-the-air update system
-
-## Security Considerations
-
-### Data Protection
-
-- **Encryption**: Use iOS Data Protection APIs
-- **Keychain**: Secure storage of sensitive data
-- **Network Security**: HTTPS and certificate pinning
-- **Privacy**: Minimal data collection and user consent
-
-### Authentication
-
-- **Firebase Auth**: Secure user authentication
-- **Biometric**: Face ID and Touch ID support
-- **Session Management**: Secure token handling
-- **Multi-factor**: Optional 2FA support
-
-## Performance Optimization
-
-### Memory Management
-
-- **Image Caching**: Efficient image loading and caching
-- **Background Processing**: Proper background task handling
-- **Memory Warnings**: Respond to system memory pressure
-
-### Battery Optimization
-
-- **Location Services**: Efficient GPS usage
-- **Bluetooth**: Smart BLE scanning
-- **Network Requests**: Batch and cache API calls
-
-## Troubleshooting
-
-### Common Issues
-
-#### Build Errors
-- Clean build folder (Product → Clean Build Folder)
-- Reset package caches (File → Packages → Reset Package Caches)
-- Check deployment target compatibility
-
-#### Runtime Errors
-- Verify Firebase configuration
-- Check location permissions
-- Validate network connectivity
-
-#### Performance Issues
-- Profile with Instruments
-- Check memory usage
-- Monitor network requests
-
-### Support
-
-- **Documentation**: [docs.exploredao.xyz](https://docs.exploredao.xyz)
-- **Issues**: [GitHub Issues](https://github.com/exploredao/ios-app/issues)
-- **Discord**: [ExploreDAO Community](https://discord.gg/exploredao)
-
-## Contributing
-
-### Development Workflow
-
-1. Fork the repository
-2. Create a feature branch
-3. Implement changes with tests
-4. Submit a pull request
-5. Code review and approval
-
-### Code Standards
-
-- Follow Swift style guidelines
-- Write comprehensive tests
-- Update documentation
-- Ensure backward compatibility
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- **Core Team**: ExploreDAO development team
-- **Contributors**: Open source contributors
-- **Community**: ExploreDAO community members
-- **Technologies**: Apple, Firebase, and open source projects
-
----
-
-**ExploreDAO** - Discover the World, Collect NFTs  
-*Bridging physical exploration and digital asset creation since January 2022*
+The [original interface sketches](Legacy/) remain available for reference. The active target has no third-party dependencies or backend. The old mock Python server and Firebase setup are available in [the original revision](https://github.com/ExploreDAO/ios/tree/753012d10f8f00c83ffee8fee6b4543910ba5107).

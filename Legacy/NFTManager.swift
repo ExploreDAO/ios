@@ -136,7 +136,7 @@ class NFTManager: NSObject, ObservableObject {
      */
     private func setupIPFSClient() {
         // Initialize IPFS client with gateway configuration
-        ipfsClient = IPFSClient(gateway: "https://ipfs.io")
+        ipfsClient = IPFSClient(gateway: "")
     }
     
     /**
@@ -147,7 +147,7 @@ class NFTManager: NSObject, ObservableObject {
         // Initialize NFT contract with deployed address
         // TODO: Replace with actual deployed contract address
         nftContract = NFTContract(
-            address: "0x0000000000000000000000000000000000000000", // Placeholder address
+            address: "", // Placeholder address
             abi: NFTContractABI.standard
         )
     }

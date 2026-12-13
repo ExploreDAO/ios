@@ -356,7 +356,7 @@ struct WalletOptionsView: View {
             
             // Simulate successful connection
             isWalletConnected = true
-            walletAddress = "0x0000000000000000000000000000000000000000" // Placeholder address
+            walletAddress = "" // Placeholder address
             balance = "2.45"
             
             dismiss()

@@ -523,7 +523,7 @@ struct TransactionDetailView: View {
      * Navigates to external blockchain viewer
      */
     private func viewOnBlockchain() {
-        let urlString = "https://etherscan.io/tx/\(transaction.hash)"
+        let urlString = ""
         if let url = URL(string: urlString) {
             UIApplication.shared.open(url)
         }
