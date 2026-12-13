@@ -44,3 +44,50 @@ final class PassportTests: XCTestCase {
         XCTAssertEqual(restored.savedIDs, ["clay-room", "harbor-roast"])
     }
 }
+
+final class VisitTests: XCTestCase {
+    func testRejectUnknownOrWrongStopAndConfirmOutOfOrder() {
+        var visit = Visit()
+        let coffee = Venue.harborRoast
+        XCTAssertFalse(visit.checkIn(coffee.sample))
+        visit.open(coffee)
+        XCTAssertFalse(visit.checkIn(.bluetooth(Data())))
+        XCTAssertFalse(visit.checkIn(Venue.nightGarden.sample))
+        visit.consent()
+        XCTAssertFalse(visit.confirm())
+        XCTAssertEqual(visit.screen, .stop(coffee))
+        XCTAssertTrue(visit.passport.collected.isEmpty)
+    }
+
+    func testDeclineAndCancelDiscardConsent() {
+        var visit = Visit()
+        for approved in [false, true] {
+            visit.open(.clayRoom)
+            XCTAssertTrue(visit.checkIn(Venue.clayRoom.sample))
+            if approved { visit.consent() }
+            visit.close()
+            XCTAssertFalse(visit.confirm())
+            XCTAssertEqual(visit.passport.savedIDs, [])
+        }
+    }
+
+    func testRequiresBothVisitorAndHostAndPersistsOnlyConfirmedVisits() {
+        var visit = Visit()
+        for venue in Venue.allCases {
+            XCTAssertEqual(visit.remaining.first, venue)
+            visit.open(venue)
+            XCTAssertTrue(visit.checkIn(venue.sample))
+            XCTAssertEqual(visit.screen, .permission(venue, venue.sample.transport))
+            XCTAssertFalse(visit.confirm())
+            visit.consent()
+            XCTAssertEqual(visit.screen, .host(venue))
+            XCTAssertTrue(visit.confirm())
+            XCTAssertFalse(visit.confirm())
+            visit = Visit(savedIDs: visit.passport.savedIDs)
+            visit.open(venue)
+            XCTAssertEqual(visit.screen, .preview(venue))
+            XCTAssertFalse(visit.checkIn(venue.sample))
+        }
+        XCTAssertTrue(visit.remaining.isEmpty)
+    }
+}
