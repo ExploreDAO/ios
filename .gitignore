@@ -21,3 +21,4 @@ GoogleService-Info*.plist
 *firebase-adminsdk*.json
 __pycache__/
 .venv/
+*.pub

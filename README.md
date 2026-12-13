@@ -2,13 +2,15 @@
 
 Imagine a coffee shop inviting neighbors to a tasting. After comparing two roasts, a visitor taps the tag on the counter and discovers **First Pour**, the shop’s collectible. The next empty space in their passport gives them a reason to visit a pottery studio across town.
 
-ExploreDAO explored how businesses could issue NFTs for trying something new. This SwiftUI prototype lets you try that experience offline. Each check-in adds a preview to a local collection. The app never requests a wallet, submits a transaction or generates signing keys.
+ExploreDAO was designed to help local businesses reward first visits with NFTs. This SwiftUI prototype lets you try that experience offline. Each check-in adds a preview to a local collection. The app never requests a wallet, submits a transaction or generates signing keys.
 
 | Host | Try something new | Collectible | Venue ID |
 | --- | --- | --- | --- |
 | Harbor Roast | Compare coffees at a tasting | First Pour | `harbor-roast` |
 | Clay Room | Make a bowl in your first pottery class | Off the Wheel | `clay-room` |
 | Night Garden | Find a night-blooming flower on a guided walk | After Bloom | `night-garden` |
+
+<img src="preview.png" width="290" alt="ExploreDAO showing all three stops in the iOS simulator">
 
 ## Try the passport
 
