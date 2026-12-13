@@ -13,7 +13,7 @@ final class StationReader: NSObject, ObservableObject, NFCNDEFReaderSessionDeleg
     private var timeout: DispatchWorkItem?
 
     @Published private(set) var busy = false
-    @Published private(set) var passport = Passport(
+    @Published private(set) var visit = Visit(
         savedIDs: UserDefaults.standard.stringArray(forKey: "passport.v1") ?? []
     )
     @Published var message: String?
@@ -134,19 +134,39 @@ final class StationReader: NSObject, ObservableObject, NFCNDEFReaderSessionDeleg
     }
 
     func cancel() {
-        if let session { session.invalidate() }
+        if let session {
+            self.session = nil
+            session.invalidate()
+            busy = false
+        }
         if manager != nil { endBluetooth() }
     }
 
+    func open(_ venue: Venue) { visit.open(venue) }
+
+    func showPassport() { visit.showPassport() }
+
     func accept(_ checkIn: CheckIn) {
-        switch passport.accept(checkIn) {
-        case .added(let venue):
-            UserDefaults.standard.set(passport.savedIDs, forKey: "passport.v1")
-            message = "You collected the \(venue.collectible) preview from \(venue.name)."
-        case .duplicate(let venue):
-            message = "\(venue.collectible) is already in your passport."
-        case .unknown:
-            message = "This station is not in the demo catalog."
+        if !visit.checkIn(checkIn) {
+            message = "Station does not match this stop. Check the name and try again."
         }
+    }
+
+    func consent() { visit.consent() }
+
+    func confirm() {
+        guard visit.confirm() else { return }
+        UserDefaults.standard.set(visit.passport.savedIDs, forKey: "passport.v1")
+    }
+
+    func reset() {
+        visit = Visit()
+        UserDefaults.standard.removeObject(forKey: "passport.v1")
+    }
+
+    func close() {
+        cancel()
+        message = nil
+        visit.close()
     }
 }

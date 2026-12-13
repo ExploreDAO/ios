@@ -10,7 +10,11 @@ xcodebuild -quiet -project ExploreDAO/ExploreDAO.xcodeproj -target ExploreDAO \
 
 app="$out/Debug-iphonesimulator/ExploreDAO.app"
 test -x "$app/ExploreDAO"
+plutil -lint "$app/PrivacyInfo.xcprivacy"
+for artwork in mark harbor-roast clay-room night-garden; do
+    test -s "$app/$artwork.png"
+done
 for permission in NFCReaderUsageDescription NSBluetoothAlwaysUsageDescription; do
     test -n "$(plutil -extract "$permission" raw "$app/Info.plist")"
 done
-echo "Simulator build and permission checks passed."
+echo "Simulator build, artwork and permission checks passed."
