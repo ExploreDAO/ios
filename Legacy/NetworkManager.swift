@@ -50,7 +50,7 @@ class NetworkManager: NSObject, ObservableObject {
     @Published var pendingRequests: [PendingRequest] = []
     
     /// API base URL for backend services
-    @Published var baseURL: String = "https://api.exploredao.xyz"
+    @Published var baseURL: String = ""
     
     // MARK: - Private Properties
     

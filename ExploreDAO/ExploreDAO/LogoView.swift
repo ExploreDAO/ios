@@ -85,7 +85,7 @@ struct LogoView: View {
      * Triangle path forming the main logo shape
      * Uses proportional sizing based on the logo size
      */
-    private var trianglePath: some View {
+    private var trianglePath: Path {
         Path { path in
             path.move(to: CGPoint(x: size * 0.1, y: size * 0.1))
             path.addLine(to: CGPoint(x: size * 0.1, y: size * 0.7))
